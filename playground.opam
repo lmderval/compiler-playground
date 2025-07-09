@@ -14,6 +14,7 @@ depends: [
   "ocaml"
   "dune" {>= "3.15"}
   "odoc" {with-doc}
+  "menhir" {>= "20180523"}
 ]
 build: [
   ["dune" "subst"] {dev}

@@ -23,7 +23,7 @@ def basic_test(category: str, binaries_directory: str, testcase: Dict[str, str])
     )
 
     stdout, stderr = proc.communicate(input=input, timeout=10.0)
-    assert proc.returncode == 0
+    assert proc.returncode == testcase["code"]
     assert stdout == output
     assert stderr == b""
 
@@ -51,7 +51,7 @@ def test_typed(binaries_directory: str, testcase: Dict[str, str]):
 def test_c_program(
     binaries_directory: str, testcase: Dict[str, str], runtime_directory: str
 ):
-    test_path = testcase['name'].replace('::', '/')
+    test_path = testcase["name"].replace("::", "/")
 
     binary_path = Path(binaries_directory) / "test_c_program.exe"
     input_path = Path(f"{testcase['path']}.plgr")

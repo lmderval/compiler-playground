@@ -4,3 +4,7 @@
 
 # Python
 __pycache__
+
+# Runtime
+/runtime/c/*.a
+/runtime/c/*.o

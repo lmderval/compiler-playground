@@ -93,7 +93,12 @@
               cp tests/test_playground.py $out/tests/test_playground.py
               cat <<EOF >$out/bin/$pname
               #!/bin/sh
-              ${pythonPackages.pytest}/bin/pytest -p no:cacheprovider -v $out/tests/ --binaries-directory $out/bin --runtime-directory $out/runtime/
+              cd $out
+              ${pythonPackages.pytest}/bin/pytest \
+                -p no:cacheprovider \
+                -v $out/tests/ \
+                --binaries-directory $out/bin \
+                --runtime-directory $out/runtime/
               EOF
               chmod +x $out/bin/$pname
             '';

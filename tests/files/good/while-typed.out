@@ -1,0 +1,10 @@
+{
+ declare a0#int,
+ a0 <- 10#int,
+ while a0#int > 0#int
+  do {
+   print a0#int,
+   a0 <- (a0#int - 1#int)#int
+  }
+ end
+}

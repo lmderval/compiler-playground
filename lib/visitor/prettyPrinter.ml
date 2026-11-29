@@ -9,6 +9,9 @@ let rec visit_stmt stmt lvl =
   | BaseAst.PrintStmt e ->
       Printf.printf "print ";
       visit_expr e lvl
+  | BaseAst.ReturnStmt e ->
+      Printf.printf "return ";
+      visit_expr e lvl
   | BaseAst.IfStmt (c, s1, s2) ->
       Printf.printf "if ";
       visit_cond c lvl;
@@ -89,6 +92,18 @@ and visit_expr expr lvl =
       | Operators.MUL -> Printf.printf " * "
       | Operators.DIV -> Printf.printf " / ");
       visit_expr e2 lvl;
+      Printf.printf ")"
+  | BaseAst.FunctionExpr (ids, s) ->
+      Printf.printf "(fun ";
+      (let rec print_ids ps =
+         match ps with
+         | [] -> ()
+         | id :: t ->
+             Printf.printf "%s " id;
+             print_ids t
+       in
+       print_ids ids);
+      visit_stmt s lvl;
       Printf.printf ")"
 
 let pretty_print stmt =

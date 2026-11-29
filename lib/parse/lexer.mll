@@ -19,6 +19,8 @@ rule lex = parse
 | "end" { END }
 | "while" { WHILE }
 | "do" { DO }
+| "fun" { FUN }
+| "return" { RETURN }
 (* Operators *)
 | "<-" { ASSIGN }
 | "{" { LBRACE }

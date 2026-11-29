@@ -12,7 +12,27 @@ let rec simplify_stmt stmt =
           | BaseAst.BlockStmt _ -> simplify_stmt ss1
           | _ -> BaseAst.BlockStmt (simplify_block ss))
       | _ -> BaseAst.BlockStmt (simplify_block ss))
+  | BaseAst.AssignStmt (id, e) ->
+      let e = simplify_expr e in
+      BaseAst.AssignStmt (id, e)
+  | BaseAst.PrintStmt e ->
+      let e = simplify_expr e in
+      BaseAst.PrintStmt e
+  | BaseAst.ReturnStmt e ->
+      let e = simplify_expr e in
+      BaseAst.ReturnStmt e
   | _ -> stmt
+
+and simplify_expr expr =
+  match expr with
+  | BaseAst.OperationExpr (e1, op, e2) ->
+      let e1 = simplify_expr e1 in
+      let e2 = simplify_expr e2 in
+      BaseAst.OperationExpr (e1, op, e2)
+  | BaseAst.FunctionExpr (ps, s) ->
+      let s = simplify_stmt s in
+      BaseAst.FunctionExpr (ps, s)
+  | _ -> expr
 
 and simplify_block stmts =
   match stmts with [] -> [] | h :: t -> simplify_stmt h :: simplify_block t

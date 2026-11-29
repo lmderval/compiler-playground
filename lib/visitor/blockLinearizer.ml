@@ -14,7 +14,27 @@ let rec linearize_stmt stmt =
   | BaseAst.BlockStmt ss ->
       let ss = linearize_block ss in
       BaseAst.BlockStmt ss
+  | BaseAst.AssignStmt (id, e) ->
+      let e = linearize_expr e in
+      BaseAst.AssignStmt (id, e)
+  | BaseAst.PrintStmt e ->
+      let e = linearize_expr e in
+      BaseAst.PrintStmt e
+  | BaseAst.ReturnStmt e ->
+      let e = linearize_expr e in
+      BaseAst.ReturnStmt e
   | _ -> stmt
+
+and linearize_expr expr =
+  match expr with
+  | BaseAst.OperationExpr (e1, op, e2) ->
+      let e1 = linearize_expr e1 in
+      let e2 = linearize_expr e2 in
+      BaseAst.OperationExpr (e1, op, e2)
+  | BaseAst.FunctionExpr (ps, s) ->
+      let s = linearize_stmt s in
+      BaseAst.FunctionExpr (ps, s)
+  | _ -> expr
 
 and linearize_block stmts =
   match stmts with

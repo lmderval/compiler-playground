@@ -1,0 +1,4 @@
+{
+ declare inc0,
+ inc0 <- (fun x1 { return (x1 + 1) })
+}

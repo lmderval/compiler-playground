@@ -9,6 +9,8 @@
 %token END "end"
 %token WHILE "while"
 %token DO "do"
+%token FUN "fun"
+%token RETURN "return"
 
 %token ASSIGN "<-"
 %token LBRACE "{"
@@ -51,12 +53,18 @@ stmt:
   { BaseAst.AssignStmt (id, e) }
 | PRINT e = expr
   { BaseAst.PrintStmt e }
+| RETURN e = expr
+  { BaseAst.ReturnStmt e }
 | IF c = cond THEN s = stmt END
   { BaseAst.IfStmt (c, s, (BlockStmt [])) }
 | IF c = cond THEN s1 = stmt ELSE s2 = stmt END
   { BaseAst.IfStmt (c, s1, s2) }
 | WHILE c = cond DO s = stmt END
   { BaseAst.WhileStmt (c, s) }
+| b = block
+  { b }
+
+block:
 | LBRACE ss = separated_list(COMMA, stmt) RBRACE
   { BaseAst.BlockStmt ss }
 
@@ -87,6 +95,8 @@ expr:
   { BaseAst.OperationExpr (e1, Operators.MUL, e2) }
 | e1 = expr DIV e2 = expr
   { BaseAst.OperationExpr (e1, Operators.DIV, e2) }
+| FUN ps = list(ID) b = block
+  { BaseAst.FunctionExpr (ps, b) }
 | LPAR e = expr RPAR
   { e }
 

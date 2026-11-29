@@ -23,12 +23,20 @@ let push env id =
       exit 1
   | h :: t -> VarSet.add id h :: t
 
+let rec push_list env ids =
+  match ids with
+  | [] -> env
+  | id :: t ->
+      let env = push env id in
+      push_list env t
+
 let rec explicit_stmt stmt env =
   match stmt with
   | BaseAst.DeclareStmt id ->
       let env = push env id in
       (BaseAst.DeclareStmt id, env)
   | BaseAst.AssignStmt (id, e) ->
+      let e, env = explicit_expr e env in
       if lookup env id then (BaseAst.AssignStmt (id, e), env)
       else
         ( BaseAst.BlockStmt
@@ -46,7 +54,26 @@ let rec explicit_stmt stmt env =
       let ss, env = explicit_block ss env in
       let env = leave env in
       (BaseAst.BlockStmt ss, env)
-  | _ -> (stmt, env)
+  | BaseAst.PrintStmt e ->
+      let e, env = explicit_expr e env in
+      (BaseAst.PrintStmt e, env)
+  | BaseAst.ReturnStmt e ->
+      let e, env = explicit_expr e env in
+      (BaseAst.ReturnStmt e, env)
+
+and explicit_expr expr env =
+  match expr with
+  | BaseAst.OperationExpr (e1, op, e2) ->
+      let e1, env = explicit_expr e1 env in
+      let e2, env = explicit_expr e2 env in
+      (BaseAst.OperationExpr (e1, op, e2), env)
+  | BaseAst.FunctionExpr (ps, s) ->
+      let env = enter env in
+      let env = push_list env ps in
+      let s, env = explicit_stmt s env in
+      let env = leave env in
+      (BaseAst.FunctionExpr (ps, s), env)
+  | _ -> (expr, env)
 
 and explicit_block stmts env =
   match stmts with

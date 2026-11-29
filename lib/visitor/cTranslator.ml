@@ -19,6 +19,9 @@ and make_compound stmt =
   | TypedAst.PrintStmt e ->
       let e = translate_expr e in
       CAst.Stmt (CAst.Expr (CAst.Call ("print_int", [ e ])))
+  | TypedAst.ReturnStmt e ->
+      let e = translate_expr e in
+      CAst.Stmt (CAst.Return e)
   | TypedAst.IfStmt (c, s1, s2) ->
       let c = translate_cond c in
       let s1 = make_compound_stmt s1 in
@@ -47,6 +50,7 @@ and translate_expr expr =
       let e1 = translate_expr e1 in
       let e2 = translate_expr e2 in
       CAst.Operator (e1, CAst.Arithmetic op, e2)
+  | TypedAst.FunctionExpr ((_, _), _) -> CAst.IntConst 0
 
 let translate_to_c stmt =
   [

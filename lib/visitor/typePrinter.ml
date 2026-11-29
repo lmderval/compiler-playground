@@ -10,6 +10,9 @@ let rec visit_stmt stmt lvl =
   | TypedAst.PrintStmt e ->
       Printf.printf "print ";
       visit_expr e lvl
+  | TypedAst.ReturnStmt e ->
+      Printf.printf "return ";
+      visit_expr e lvl
   | TypedAst.IfStmt (c, s1, s2) ->
       Printf.printf "if ";
       visit_cond c lvl;
@@ -90,6 +93,26 @@ and visit_expr expr lvl =
       | Operators.MUL -> Printf.printf " * "
       | Operators.DIV -> Printf.printf " / ");
       visit_expr e2 lvl;
+      Printf.printf ")#%a" Types.print_ty ty
+  | TypedAst.FunctionExpr ((ids, s), ty) ->
+      Printf.printf "(fun ";
+      (let rec print_ids ps =
+         match ps with
+         | [] -> ()
+         | id :: t ->
+             Printf.printf "%s " id;
+             print_ids t
+       and print_pars ps =
+         match ps with
+         | [] -> ()
+         | (id, ty) :: t ->
+             Printf.printf "%s#%a " id Types.print_ty ty;
+             print_pars t
+       in
+       match ty with
+       | Types.FunctionTy (tys, _) -> print_pars (List.combine ids tys)
+       | _ -> print_ids ids);
+      visit_stmt s lvl;
       Printf.printf ")#%a" Types.print_ty ty
 
 let print_types stmt =

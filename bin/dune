@@ -1,4 +1,5 @@
 (executable
  (public_name playground)
  (name main)
+ (modes byte exe)
  (libraries parse visitor))

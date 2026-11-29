@@ -11,7 +11,7 @@
     flake-utils.lib.eachSystem systems (system:
       let
         pkgs = import nixpkgs { inherit system; };
-        ocamlPackages = pkgs.ocaml-ng.ocamlPackages_4_14;
+        ocamlPackages = pkgs.ocaml-ng.ocamlPackages_5_3;
         pythonPackages = pkgs.python313Packages;
       in
       {

@@ -1,0 +1,4 @@
+{
+ declare inc0#(int)->int,
+ inc0 <- (fun x1#int { return (x1#int + 1#int)#int })#(int)->int
+}

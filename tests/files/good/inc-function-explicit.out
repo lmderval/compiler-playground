@@ -1,0 +1,4 @@
+{
+ declare inc,
+ inc <- (fun x { return (x + 1) })
+}

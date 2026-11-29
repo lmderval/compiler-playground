@@ -12,7 +12,27 @@ let rec scope_stmt stmt =
   | BaseAst.BlockStmt ss ->
       let ss = scope_block ss in
       BaseAst.BlockStmt ss
+  | BaseAst.AssignStmt (id, e) ->
+      let e = scope_expr e in
+      BaseAst.AssignStmt (id, e)
+  | BaseAst.PrintStmt e ->
+      let e = scope_expr e in
+      BaseAst.PrintStmt e
+  | BaseAst.ReturnStmt e ->
+      let e = scope_expr e in
+      BaseAst.ReturnStmt e
   | _ -> stmt
+
+and scope_expr expr =
+  match expr with
+  | OperationExpr (e1, op, e2) ->
+      let e1 = scope_expr e1 in
+      let e2 = scope_expr e2 in
+      BaseAst.OperationExpr (e1, op, e2)
+  | FunctionExpr (ps, s) ->
+      let s = scope_stmt s in
+      BaseAst.FunctionExpr (ps, BaseAst.BlockStmt [ s ])
+  | _ -> expr
 
 and scope_block stmts =
   match stmts with

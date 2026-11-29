@@ -25,12 +25,20 @@ let rename env id fresh =
   | h :: t ->
       let fresh_id = Printf.sprintf "%s%d" id fresh in
       Hashtbl.replace h id fresh_id;
-      (fresh_id, h :: t, fresh + 1)
+      (h :: t, fresh_id, fresh + 1)
+
+let rec rename_list env ids fresh =
+  match ids with
+  | [] -> (env, ids, fresh)
+  | id :: t ->
+      let env, id, fresh = rename env id fresh in
+      let env, t, fresh = rename_list env t fresh in
+      (env, id :: t, fresh)
 
 let rec rename_stmt stmt env fresh =
   match stmt with
   | BaseAst.DeclareStmt id ->
-      let id, env, fresh = rename env id fresh in
+      let env, id, fresh = rename env id fresh in
       (BaseAst.DeclareStmt id, env, fresh)
   | BaseAst.AssignStmt (id, e) ->
       let id = lookup env id in
@@ -39,6 +47,9 @@ let rec rename_stmt stmt env fresh =
   | BaseAst.PrintStmt e ->
       let e, env, fresh = rename_expr e env fresh in
       (BaseAst.PrintStmt e, env, fresh)
+  | BaseAst.ReturnStmt e ->
+      let e, env, fresh = rename_expr e env fresh in
+      (BaseAst.ReturnStmt e, env, fresh)
   | BaseAst.IfStmt (c, s1, s2) ->
       let c, env, fresh = rename_cond c env fresh in
       let s1, env, fresh = rename_stmt s1 env fresh in
@@ -78,6 +89,12 @@ and rename_expr expr env fresh =
       let e1, env, fresh = rename_expr e1 env fresh in
       let e2, env, fresh = rename_expr e2 env fresh in
       (BaseAst.OperationExpr (e1, op, e2), env, fresh)
+  | BaseAst.FunctionExpr (ps, s) ->
+      let env = enter env in
+      let env, ps, fresh = rename_list env ps fresh in
+      let s, env, fresh = rename_stmt s env fresh in
+      let env = leave env in
+      (BaseAst.FunctionExpr (ps, s), env, fresh)
   | _ -> (expr, env, fresh)
 
 let rename_var stmt =
